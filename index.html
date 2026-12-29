@@ -1,1 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfterSchool Brain Challenge</title>
 
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #07172f;
+  color: white;
+  text-align: center;
+}
+
+header {
+  padding: 24px 12px;
+  background: #102c52;
+  border-bottom: 3px solid #f4c542;
+}
+
+header h1 {
+  color: #f4c542;
+  font-size: 25px;
+  margin: 5px;
+}
+
+header p { color: #d8e5f5; }
+
+.container {
+  max-width: 550px;
+  margin: 25px auto;
+  padding: 20px;
+}
+
+.card {
+  background: #102c52;
+  border: 1px solid #31527c;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 18px;
+}
+
+h2 { color: #f4c542; }
+
+select, button {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: 9px;
+  border: none;
+  font-size: 16px;
+}
+
+select {
+  background: white;
+  color: #102c52;
+}
+
+button {
+  background: #f4c542;
+  color: #07172f;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover { opacity: 0.88; }
+
+.option {
+  background: #193d68;
+  color: white;
+  border: 1px solid #55769c;
+  text-align: left;
+}
+
+.option:disabled { opacity: 1; }
+
+.correct {
+  background: #167a48;
+  border-color: #50df91;
+}
+
+.wrong {
+  background: #a52e36;
+  border-color: #ff7a7a;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #f4c542;
+  font-weight: bold;
+}
+
+#question {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+#feedback {
+  line-height: 1.5;
+  color: #a8f0bd;
+  margin: 15px 0;
+}
+
+.hidden { display: none; }
+
+footer {
+  padding: 20px;
+  color: #b7c9df;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎮 AFTERSCHOOL</h1>
+  <h2>BRAIN CHALLENGE</h2>
+  <p>LEARN • PLAY • THINK • WIN</p>
+</header>
+
+<main class="container">
+
+<section id="home" class="card">
+  <h2>Welcome, Young Scholar! 🌟</h2>
+  <p>Challenge your brain. Test your knowledge. Earn points!</p>
+
+  <label for="subject">Choose your subject:</label>
+
+  <select id="subject">
+    <option value="Mathematics">📐 Mathematics</option>
+    <option value="Physics">⚡ Physics</option>
+    <option value="Chemistry">⚗️ Chemistry</option>
+    <option value="Biology">🧬 Biology</option>
+    <option value="English">📚 English Language</option>
+    <option value="General Knowledge">🌍 General Knowledge</option>
+  </select>
+
+  <button onclick="startGame()">START CHALLENGE 🚀</button>
+</section>
+
+<section id="game" class="card hidden">
+
+  <div class="stats">
+    <span id="score">Score: 0</span>
+    <span id="progress">Question: 1/5</span>
+    <span id="timer">⏱ 20s</span>
+  </div>
+
+  <h2 id="subjectTitle"></h2>
+
+  <p id="question"></p>
+
+  <div id="options"></div>
+
+  <p id="feedback" aria-live="polite"></p>
+
+  <button id="next" class="hidden" onclick="nextQuestion()">
+    NEXT QUESTION ➜
+  </button>
+
+</section>
+
+<section id="result" class="card hidden">
+  <h2>🏆 CHALLENGE COMPLETED!</h2>
+  <p id="finalScore"></p>
+  <p id="message"></p>
+  <button onclick="startGame()">PLAY AGAIN 🔄</button>
+  <button onclick="goHome()">CHOOSE ANOTHER SUBJECT</button>
+</section>
+
+</main>
+
+<footer>
+  <p>AFTERSCHOOL EDUCATIONAL</p>
+  <p>Learn More. Think Better. Become More.</p>
+  <p>© 2026 AfterSchool Brain Challenge</p>
+</footer>
+
+<script>
+
+const questions = {
+
+Mathematics: [
+{
+q: "What is 15% of 200?",
+o: ["20", "25", "30", "35"],
+a: 2,
+e: "15/100 × 200 = 30."
+},
+{
+q: "Solve: 12 × 8",
+o: ["86", "96", "108", "88"],
+a: 1,
+e: "12 multiplied by 8 equals 96."
+},
+{
+q: "What is the square root of 144?",
+o: ["10", "11", "12", "14"],
+a: 2,
+e: "12 × 12 = 144."
+},
+{
+q: "The sum of angles in a triangle is?",
+o: ["90°", "180°", "270°", "360°"],
+a: 1,
+e: "The interior angles of a triangle sum to 180°."
+},
+{
+q: "If x + 7 = 15, find x.",
+o: ["6", "7", "8", "9"],
+a: 2,
+e: "Subtract 7 from both sides. x = 8."
+}
+],
+
+Physics: [
+{
+q: "What is the SI unit of force?",
+o: ["Joule", "Newton", "Watt", "Pascal"],
+a: 1,
+e: "Force is measured in Newtons (N)."
+},
+{
+q: "Which instrument measures electric current?",
+o: ["Voltmeter", "Ammeter", "Thermometer", "Barometer"],
+a: 1,
+e: "An ammeter measures electric current."
+},
+{
+q: "The rate of change of velocity is called?",
+o: ["Speed", "Distance", "Acceleration", "Momentum"],
+a: 2,
+e: "Acceleration is the rate of change of velocity with time."
+},
+{
+q: "Which energy does a moving object possess?",
+o: ["Chemical", "Kinetic", "Potential", "Nuclear"],
+a: 1,
+e: "A moving object possesses kinetic energy."
+},
+{
+q: "What is the approximate speed of light in vacuum?",
+o: ["300,000 m/s", "3,000 m/s", "3 × 10⁸ m/s", "30,000 m/s"],
+a: 2,
+e: "The speed of light is approximately 3 × 10⁸ m/s."
+}
+],
+
+Chemistry: [
+{
+q: "What is the chemical symbol for sodium?",
+o: ["S", "So", "Na", "N"],
+a: 2,
+e: "Sodium has the chemical symbol Na."
+},
+{
+q: "What is the pH of neutral water at 25°C?",
+o: ["0", "5", "7", "14"],
+a: 2,
+e: "Pure water is neutral at pH 7 at 25°C."
+},
+{
+q: "Which gas supports combustion?",
+o: ["Nitrogen", "Oxygen", "Carbon dioxide", "Hydrogen"],
+a: 1,
+e: "Oxygen supports combustion."
+},
+{
+q: "What is the chemical formula of water?",
+o: ["CO₂", "H₂O", "O₂", "NaCl"],
+a: 1,
+e: "A water molecule contains two hydrogen atoms and one oxygen atom."
+},
+{
+q: "Which of these is a noble gas?",
+o: ["Chlorine", "Sodium", "Helium", "Calcium"],
+a: 2,
+e: "Helium belongs to Group 18, the noble gases."
+}
+],
+
+Biology: [
+{
+q: "What is the basic unit of life?",
+o: ["Tissue", "Organ", "Cell", "System"],
+a: 2,
+e: "The cell is the basic structural and functional unit of life."
+},
+{
+q: "Which organ pumps blood around the body?",
+o: ["Liver", "Heart", "Kidney", "Lung"],
+a: 1,
+e: "The heart pumps blood around the body."
+},
+{
+q: "Which pigment gives plants their green colour?",
+o: ["Haemoglobin", "Melanin", "Chlorophyll", "Keratin"],
+a: 2,
+e: "Chlorophyll is the green pigment involved in photosynthesis."
+},
+{
+q: "Which organelle is the main site of aerobic respiration?",
+o: ["Ribosome", "Mitochondrion", "Nucleus", "Vacuole"],
+a: 1,
+e: "Mitochondria are the main sites of aerobic respiration."
+},
+{
+q: "Which blood cells help fight infections?",
+o: ["Red blood cells", "Platelets", "White blood cells", "Plasma"],
+a: 2,
+e: "White blood cells help defend the body against infections."
+}
+],
+
+English: [
+{
+q: "Choose the correct plural of 'child'.",
+o: ["Childs", "Children", "Childes", "Childrens"],
+a: 1,
+e: "The plural of child is children."
+},
+{
+q: "Which word is a synonym of 'rapid'?",
+o: ["Slow", "Fast", "Weak", "Quiet"],
+a: 1,
+e: "Rapid means fast or quick."
+},
+{
+q: "Identify the noun: 'The boy kicked the ball.'",
+o: ["Kicked", "The", "Boy", "Quickly"],
+a: 2,
+e: "Boy is a noun because it names a person."
+},
+{
+q: "What is the opposite of 'ancient'?",
+o: ["Old", "Modern", "Historic", "Past"],
+a: 1,
+e: "Modern is the opposite of ancient."
+},
+{
+q: "Choose the correct sentence.",
+o: [
+"She go to school.",
+"She going school.",
+"She goes to school.",
+"She gone to school."
+],
+a: 2,
+e: "She goes to school is grammatically correct."
+}
+],
+
+"General Knowledge": [
+{
+q: "What is the capital of Nigeria?",
+o: ["Lagos", "Abuja", "Kano", "Enugu"],
+a: 1,
+e: "Abuja is the capital of Nigeria."
+},
+{
+q: "How many days are in a leap year?",
+o: ["364", "365", "366", "367"],
+a: 2,
+e: "A leap year has 366 days."
+},
+{
+q: "Which planet is known as the Red Planet?",
+o: ["Venus", "Mars", "Jupiter", "Saturn"],
+a: 1,
+e: "Mars is commonly called the Red Planet."
+},
+{
+q: "Which continent is Nigeria located in?",
+o: ["Asia", "Europe", "Africa", "Australia"],
+a: 2,
+e: "Nigeria is located in West Africa."
+},
+{
+q: "How many sides does a hexagon have?",
+o: ["Five", "Six", "Seven", "Eight"],
+a: 1,
+e: "A hexagon has six sides."
+}
+]
+
+};
+
+let selectedQuestions = [];
+let current = 0;
+let score = 0;
+let time = 20;
+let clock;
+let answered = false;
+
+function startGame() {
+
+  clearInterval(clock);
+
+  const subject = document.getElementById("subject").value;
+
+  selectedQuestions = questions[subject];
+
+  current = 0;
+  score = 0;
+
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+
+  document.getElementById("subjectTitle").textContent = subject;
+
+  showQuestion();
+}
+
+function showQuestion() {
+
+  clearInterval(clock);
+
+  answered = false;
+  time = 20;
+
+  const q = selectedQuestions[current];
+
+  document.getElementById("score").textContent = "Score: " + score;
+  document.getElementById("progress").textContent =
+    "Question: " + (current + 1) + "/5";
+
+  document.getElementById("question").textContent = q.q;
+
+  document.getElementById("feedback").textContent = "";
+
+  document.getElementById("next").classList.add("hidden");
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.o.forEach((option, index) => {
+
+    const button = document.createElement("button");
+
+    button.textContent =
+      String.fromCharCode(65 + index) + ". " + option;
+
+    button.className = "option";
+
+    button.onclick = () => checkAnswer(index);
+
+    options.appendChild(button);
+
+  });
+
+  updateTimer();
+
+  clock = setInterval(() => {
+
+    time--;
+
+    updateTimer();
+
+    if (time <= 0) {
+      clearInterval(clock);
+      checkAnswer(-1);
+    }
+
+  }, 1000);
+
+}
+
+function updateTimer() {
+  document.getElementById("timer").textContent = "⏱ " + time + "s";
+}
+
+function checkAnswer(choice) {
+
+  if (answered) return;
+
+  answered = true;
+  clearInterval(clock);
+
+  const q = selectedQuestions[current];
+  const buttons = document.querySelectorAll(".option");
+
+  buttons.forEach((button, index) => {
+
+    button.disabled = true;
+
+    if (index === q.a) {
+      button.classList.add("correct");
+    }
+
+    if (index === choice && choice !== q.a) {
+      button.classList.add("wrong");
+    }
+
+  });
+
+  if (choice === q.a) {
+
+    score += 10;
+
+    document.getElementById("feedback").textContent =
+      "✅ Correct! " + q.e;
+
+  } else {
+
+    document.getElementById("feedback").textContent =
+      (choice === -1 ? "⏰ Time is up! " : "❌ Not quite! ") +
+      "Correct answer: " + q.o[q.a] + ". " + q.e;
+
+  }
+
+  document.getElementById("score").textContent = "Score: " + score;
+
+  document.getElementById("next").classList.remove("hidden");
+
+  document.getElementById("next").textContent =
+    current === 4 ? "SEE MY RESULTS 🏆" : "NEXT QUESTION ➜";
+
+}
+
+function nextQuestion() {
+
+  current++;
+
+  if (current < selectedQuestions.length) {
+    showQuestion();
+  } else {
+    showResults();
+  }
+
+}
+
+function showResults() {
+
+  clearInterval(clock);
+
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+
+  document.getElementById("finalScore").textContent =
+    "Your score: " + score + " / 50";
+
+  let message = "";
+
+  if (score === 50) {
+    message = "🏆 Excellent! You're a Brain Champion!";
+  } else if (score >= 30) {
+    message = "🌟 Great effort! Keep learning!";
+  } else if (score >= 10) {
+    message = "👏 Good start! Practice makes progress!";
+  } else {
+    message = "💪 Keep trying! Every challenge is a learning opportunity!";
+  }
+
+  document.getElementById("message").textContent = message;
+
+}
+
+function goHome() {
+
+  clearInterval(clock);
+
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+
+}
+
+</script>
+
+</body>
+</html>
